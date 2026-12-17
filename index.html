@@ -89,7 +89,10 @@ form textarea{resize:vertical}
 footer{padding:34px 0;border-top:1px solid var(--line);font-size:.88rem;color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bone);padding:12px 20px;border-radius:4px;opacity:0;transition:.3s;pointer-events:none;z-index:50;font-weight:600}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.drift svg{animation:drift 4s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:700px){.lead-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.drift svg{animation:none}}
 </style></head>
 <body>
 
@@ -342,7 +345,7 @@ document.addEventListener("click",e=>{
   else if(t.dataset.f){S.f=t.dataset.f;paintSwatches();$$("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===t));}
   else if(t.dataset.view){S.day=t.dataset.view==="day";render();}
   else if(t.id==="mo"){S.motion=!S.motion;render();}
-  else if(t.dataset.del!==undefined){const L=load(LEADS_KEY,[]);L.splice(+t.dataset.del,1);save(LEADS_KEY,L);renderCRM();}
+  else if(t.dataset.del!==undefined){if(!confirm("Delete this quote request?"))return;const L=load(LEADS_KEY,[]);L.splice(+t.dataset.del,1);save(LEADS_KEY,L);renderCRM();}
 });
 document.addEventListener("change",e=>{
   if(e.target.dataset.st!==undefined){const L=load(LEADS_KEY,[]);L[+e.target.dataset.st].st=e.target.value;save(LEADS_KEY,L);renderCRM();toast("Status updated.");}
