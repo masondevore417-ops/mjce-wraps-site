@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MJCE Wraps — Custom Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bone:#f1ede6;--ink:#121212;--mut:#6b6760;--line:#d8d2c7;--card:#fbf9f5;--stage:#141416;--pink:#ff2e8b;--pink-d:#d61a72;box-sizing:border-box}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bone);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:.92;margin:0;text-transform:uppercase;letter-spacing:-.005em}
+h1{font-size:clamp(3.4rem,10vw,8.5rem)}h2{font-size:clamp(2.2rem,5.5vw,4rem)}h3{font-size:1.6rem}
+a{color:inherit}.w{max-width:1180px;margin:0 auto;padding:0 22px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.mut{color:var(--mut)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(241,237,230,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:20px;height:64px}
+.logo{font:900 1.35rem "Big Shoulders Display",sans-serif;text-transform:uppercase;text-decoration:none;margin-right:auto;letter-spacing:.02em}
+.logo span{color:var(--pink)}
+nav{display:flex;gap:18px;font-size:.92rem;font-weight:600}nav a{text-decoration:none;color:var(--mut)}nav a:hover{color:var(--ink)}
+.btn{font:700 .92rem Manrope,sans-serif;background:var(--ink);color:var(--bone);border:0;border-radius:4px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s,background .15s}
+.btn:hover{background:var(--pink);transform:translateY(-1px)}
+.btn.pk{background:var(--pink)}.btn.pk:hover{background:var(--pink-d)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.btn.ghost:hover{background:var(--ink);color:var(--bone)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.eyebrow{font:700 .78rem Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hero{padding:56px 0 40px;border:0}
+.hero-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:36px;align-items:center}
+@media(max-width:900px){.hero-grid,.cfg{grid-template-columns:1fr}nav{display:none}}
+.hero p.lead{font-size:1.15rem;max-width:36ch;color:var(--mut);margin:20px 0 26px}
+.stage{background:radial-gradient(120% 90% at 50% 0%,#2a2a30 0%,var(--stage) 60%);border-radius:6px;padding:24px 16px 10px;position:relative;overflow:hidden}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,rgba(255,255,255,.03))}
+.stage svg{width:100%;height:auto;display:block;position:relative;z-index:1}
+.stage.day{background:radial-gradient(120% 90% at 50% 0%,#f7f7f5 0%,#cfd3d8 70%)}
+.tag{position:absolute;left:14px;top:12px;font:700 .72rem Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--pink);padding:5px 9px;border-radius:3px;z-index:2}
+.stage.day .tag{color:#fff}
+.cfg{display:grid;grid-template-columns:1.35fr 1fr;gap:34px;align-items:start;margin-top:32px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px}
+.step{padding:18px 0;border-top:1px solid var(--line)}.step:first-child{border-top:0;padding-top:0}
+.step h3{font-size:1.15rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.step h3 small{font:600 .8rem Manrope,sans-serif;color:var(--mut);text-transform:none;letter-spacing:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:600 .9rem Manrope,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:9px 14px;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.search{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bone);color:var(--ink);margin-bottom:12px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.sw{font:600 .85rem Manrope,sans-serif;text-align:left;background:var(--bone);border:1px solid var(--line);border-radius:4px;padding:6px;cursor:pointer;color:var(--ink)}
+.sw i{display:block;height:34px;border-radius:3px;background:var(--c);margin-bottom:6px}
+.sw small{display:block;color:var(--mut);font-weight:500;font-size:.75rem}
+.sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.summary dt{font:700 .75rem Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:12px}
+.summary dd{margin:2px 0 0;font-weight:600}
+.summary .big{font:900 2rem "Big Shoulders Display",sans-serif;text-transform:uppercase;line-height:1;margin-top:4px}
+.note{font-size:.8rem;color:var(--mut);margin:14px 0 0}
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+@media(max-width:900px){.svc{grid-template-columns:1fr 1fr}}@media(max-width:560px){.svc{grid-template-columns:1fr}}
+.svc>div{padding:26px 22px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.svc>div:last-child{border-right:0}
+.svc p{margin:0;color:var(--mut);font-size:.95rem}
+.soon{align-self:flex-start;font:700 .7rem Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);padding:3px 8px;border-radius:3px}
+.svc ul{padding:0 0 0 18px;margin:0;color:var(--mut);font-size:.92rem}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:28px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.gcard .ph{height:170px;background:linear-gradient(135deg,var(--c,#ccc),#222);position:relative}
+.gcard .ph span{position:absolute;left:12px;bottom:10px;font:700 .72rem Manrope,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:3px}
+.gcard div.b{padding:16px}.gcard p{margin:6px 0 0;font-size:.92rem;color:var(--mut)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+form label{display:block;font:600 .8rem Manrope,sans-serif;color:var(--mut);margin:14px 0 0;letter-spacing:.02em}
+form input,form select,form textarea{display:block;width:100%;margin-top:6px;font:500 .95rem Manrope,sans-serif;color:var(--ink);background:var(--bone);border:1px solid var(--line);border-radius:4px;padding:11px 12px}
+form textarea{resize:vertical}
+.cfgline{background:var(--bone);border:1px dashed var(--line);border-radius:4px;padding:12px 14px;font-size:.9rem;margin-bottom:6px}
+.crm-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);margin-top:24px}
+.crm-stats div{padding:16px;border-right:1px solid var(--line)}.crm-stats div:last-child{border-right:0}
+.crm-stats b{display:block;font:900 2.2rem "Big Shoulders Display",sans-serif;line-height:1}
+.crm-stats span{font-size:.8rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+@media(max-width:700px){.crm-stats{grid-template-columns:repeat(2,1fr)}}
+.lead-row{display:grid;grid-template-columns:1.4fr 1.6fr auto;gap:14px;align-items:center;padding:16px 18px;border-top:1px solid var(--line);background:var(--card)}
+.lead-row:first-child{border-top:0}
+.lead-row p{margin:2px 0 0;font-size:.88rem;color:var(--mut)}
+.lead-row select,.lead-row button{font:600 .85rem Manrope,sans-serif}
+.lead-row select{padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bone);color:var(--ink)}
+.lead-row button{background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline}
+.lead-row button:hover{color:var(--pink)}
+.leads{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.empty{padding:34px;text-align:center;color:var(--mut);background:var(--card)}
+footer{padding:34px 0;border-top:1px solid var(--line);font-size:.88rem;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bone);padding:12px 20px;border-radius:4px;opacity:0;transition:.3s;pointer-events:none;z-index:50;font-weight:600}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head>
+<body>
+
+<header><div class="w">
+<a class="logo" href="#top">MJCE <span>Wraps</span></a>
+<nav><a href="#studio">Studio</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#quote">Quote</a><a href="#crm">Team CRM</a></nav>
+<a class="btn pk" href="#studio" style="padding:10px 16px">Build yours</a>
+</div></header>
+
+<main id="top">
+
+<section class="hero" style="border:0"><div class="w hero-grid">
+<div>
+<div class="eyebrow">Custom wrap studio</div>
+<h1 style="margin-top:14px">Turning dreams into reality.</h1>
+<p class="lead">A different color. A whole new presence. Make the everyday anything but ordinary.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pk" href="#studio">Design your build</a><a class="btn ghost" href="#gallery">See real builds</a></div>
+</div>
+<div class="stage"><span class="tag">Show car</span><div id="hero"></div></div>
+</div></section>
+
+<section id="studio"><div class="w">
+<div class="eyebrow">01 · The studio</div>
+<h2 style="margin:10px 0 10px">Pick the color. Give it your signature.</h2>
+<p class="mut" style="max-width:60ch;margin:0">Try wraps on the car, then choose wheels, finish and glass. Nothing here needs a login.</p>
+
+<div class="cfg">
+<div>
+<div class="stage" id="stageMain"><span class="tag" id="tagMain">Momentum Pink · Gloss</span><div id="car"></div></div>
+<div class="panel" style="margin-top:16px;padding:18px 20px">
+<div class="opts" style="gap:6px">
+<button class="opt" data-view="studio" aria-pressed="true">Studio light</button>
+<button class="opt" data-view="day" aria-pressed="false">Garage daylight</button>
+<button class="opt" id="mo" aria-pressed="true">Motion on</button>
+</div>
+<p class="note">Swatch-based preview. Confirm your color with a sample.</p>
+</div>
+</div>
+
+<aside class="panel">
+<div class="step">
+<h3>Wrap color <small id="colorName">Momentum Pink</small></h3>
+<input class="search" id="q" type="search" placeholder="Search wrap colors" aria-label="Search wrap colors">
+<div class="opts" style="margin-bottom:12px"><button class="opt" data-f="all" aria-pressed="true">All</button><button class="opt" data-f="gloss" aria-pressed="false">Gloss</button><button class="opt" data-f="satin" aria-pressed="false">Satin</button><button class="opt" data-f="matte" aria-pressed="false">Matte</button></div>
+<div class="swatches" id="sw"></div>
+</div>
+<div class="step">
+<h3>Wheels <small>BMW M4 F82 keeps fitted wheels; concepts only</small></h3>
+<div class="opts"><button class="opt" data-w="original" aria-pressed="false">Original</button><button class="opt" data-w="five" aria-pressed="true">Five spoke</button><button class="opt" data-w="split" aria-pressed="false">Split spoke</button></div>
+</div>
+<div class="step">
+<h3>Wheel finish</h3>
+<div class="opts"><button class="opt" data-wf="black" aria-pressed="true">Black</button><button class="opt" data-wf="polished" aria-pressed="false">Polished</button><button class="opt" data-wf="bronze" aria-pressed="false">Bronze</button></div>
+</div>
+<div class="step">
+<h3>Glass shade</h3>
+<div class="opts"><button class="opt" data-g="clear" aria-pressed="false">Clear</button><button class="opt" data-g="smoke" aria-pressed="true">Smoke</button><button class="opt" data-g="dark" aria-pressed="false">Dark</button></div>
+</div>
+<div class="step">
+<h3>Your build</h3>
+<dl class="summary" style="margin:0">
+<dt>Vehicle</dt><dd>BMW M4 F82 · 2015–2020</dd>
+<dt>Wrap</dt><dd id="sumWrap">Momentum Pink · Gloss</dd>
+<dt>Wheels</dt><dd id="sumWheel">Five spoke, black</dd>
+<dt>Glass</dt><dd id="sumGlass">Smoke</dd>
+</dl>
+<a class="btn pk" href="#quote" style="width:100%;text-align:center;margin-top:18px">Request a quote for this build</a>
+</div>
+</aside>
+</div>
+</div></section>
+
+<section id="services"><div class="w">
+<div class="eyebrow">02 · What we do</div>
+<h2 style="margin:10px 0 28px">Make every detail yours.</h2>
+<div class="svc">
+<div><h3>Color-change wraps</h3><p>Full transformations, roof and hood accents, or the details that pull the build together.</p><ul><li>Full and partial wraps</li><li>Color and finish consultation</li><li>Accent panels</li></ul></div>
+<div><span class="soon">Coming soon</span><h3>Starlight headliners</h3><p>A cabin ceiling of fiber-optic stars, installed to match your car's interior.</p></div>
+<div><span class="soon">Coming soon</span><h3>Custom audio</h3><p>Speakers, subs and tuning built around how you actually listen.</p></div>
+<div><h3>Aftermarket installs</h3><p>Upgrades fitted properly, from first consult to final check.</p></div>
+</div>
+</div></section>
+
+<section id="gallery"><div class="w">
+<div class="split">
+<div>
+<div class="eyebrow">03 · Out of the studio</div>
+<h2 style="margin:10px 0 0">Real cars. Real character.</h2>
+<p class="mut" style="margin-top:12px;max-width:44ch">From our community. Every build has its own story.</p>
+</div>
+<form id="shareForm" class="panel" style="margin:0">
+<h3 style="font-size:1.3rem">Share your ride</h3>
+<label>Your name<input name="name" required></label>
+<label>Vehicle<input name="vehicle" required placeholder="e.g. 2019 BMW M4"></label>
+<label>Your story<textarea name="story" rows="3" required></textarea></label>
+<button class="btn" type="submit" style="margin-top:16px">Post to gallery</button>
+</form>
+</div>
+<div class="gal" id="gal"></div>
+</div></section>
+
+<section id="quote"><div class="w split">
+<div>
+<div class="eyebrow">04 · Start your build</div>
+<h2 style="margin:10px 0 14px">Let’s make something personal.</h2>
+<p class="mut" style="max-width:40ch">Your vehicle. Your vision. Tell us what you configured and we’ll talk through the details.</p>
+<div style="margin-top:22px"><div class="cfgline" id="cfgLine"></div></div>
+</div>
+<form id="quoteForm" class="panel" style="margin:0">
+<label>Name<input name="name" required></label>
+<label>Phone or email<input name="contact" required></label>
+<label>Vehicle<input name="vehicle" value="BMW M4 F82" required></label>
+<label>Service<select name="service"><option>Color-change wrap</option><option>Starlight headliner</option><option>Custom audio</option><option>Aftermarket install</option></select></label>
+<label>Notes<textarea name="notes" rows="2" placeholder="Timing, budget, anything else"></textarea></label>
+<button class="btn pk" type="submit" style="margin-top:18px;width:100%">Send quote request</button>
+</form>
+</div></section>
+
+<section id="crm"><div class="w">
+<div class="eyebrow">05 · Team workspace</div>
+<h2 style="margin:10px 0 0">Quote pipeline</h2>
+<p class="mut" style="margin-top:10px;max-width:60ch">New requests from the studio land here. Update each status as you work the lead. Saved in this browser only for now.</p>
+<div class="crm-stats" id="stats"></div>
+<div class="leads" id="leads"></div>
+</div></section>
+
+</main>
+
+<footer><div class="w" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>© 2026 MJCE Wraps. Made personal.</span><span>BMW M4 F82 concept render</span></div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+const WRAPS=[
+{n:"Momentum Pink",h:"#ff2e8b",f:"gloss"},
+{n:"Midnight Black",h:"#0c0c0f",f:"gloss"},
+{n:"Pearl White",h:"#ece9e2",f:"gloss"},
+{n:"Ice Blue",h:"#9fd3ec",f:"gloss"},
+{n:"Racing Red",h:"#c81d2b",f:"gloss"},
+{n:"Lava Orange",h:"#f26a1b",f:"gloss"},
+{n:"Nardo Grey",h:"#6f7377",f:"satin"},
+{n:"Deep Purple",h:"#4b2a8a",f:"satin"},
+{n:"Rose Satin",h:"#d98aa6",f:"satin"},
+{n:"Brushed Gold",h:"#b88a3b",f:"satin"},
+{n:"Matte Black",h:"#17171a",f:"matte"},
+{n:"Army Green",h:"#4b5340",f:"matte"},
+{n:"Slate Blue",h:"#3b4f7a",f:"matte"}
+];
+const WHEEL_FINISH={black:"#111216",polished:"#d9dce2",bronze:"#a06c3a"};
+const GLASS={clear:["rgba(200,222,238,.55)",.1],smoke:["rgba(22,24,30,.85)",.6],dark:["rgba(2,2,4,.97)",.9]};
+const S={c:0,w:"five",wf:"black",g:"smoke",f:"all",q:"",day:false,motion:true};
+
+function wheel(x,y,w,wf){
+  const n=w==="split"?10:5, sw=w==="original"?15:w==="split"?4.5:10, len=w==="original"?32:34;
+  let sp="";for(let i=0;i<n;i++)sp+=`<rect x="${-sw/2}" y="-${len+2}" width="${sw}" height="${len}" rx="${sw/3}" fill="${wf}" transform="rotate(${i*360/n})"/>`;
+  return `<g transform="translate(${x} ${y})"><circle r="60" fill="#070708"/><circle r="50" fill="#1b1c21"/><circle r="45" fill="none" stroke="#2b2c33" stroke-width="2"/>${sp}<circle r="11" fill="${wf}"/><circle r="4" fill="#070708"/></g>`;
+}
+function car(id,c,opts){
+  const base=c.h, ov={gloss:.55,satin:.3,matte:.08}[c.f];
+  const G=GLASS[opts.g], wf=WHEEL_FINISH[opts.wf];
+  const body="M48 262 L48 232 Q50 214 78 208 L196 186 Q262 140 352 128 L520 116 Q598 114 642 152 L726 190 Q792 200 812 224 L834 240 Q848 252 844 264 L832 274 Q826 278 816 278 L78 278 Q48 278 48 262 Z";
+  const greenhouse="M292 188 Q318 146 384 136 L518 128 Q574 130 610 160 L672 190 Z";
+  return `<svg viewBox="0 0 890 340" role="img" aria-label="BMW M4 show car in ${esc(c.n)}">
+<defs>
+<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<ellipse cx="445" cy="306" rx="400" ry="16" fill="#000" opacity=".55"/>
+<path d="${body}" fill="${base}"/>
+<path d="${body}" fill="url(#${id}b)"/>
+<path d="${body}" fill="url(#${id}g)" opacity="${ov}"/>
+<path d="M80 262 L820 262 L822 270 L80 272 Z" fill="#000" opacity=".25"/>
+<path d="M120 216 Q260 184 420 178 L700 196" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+<path d="M70 230 Q200 214 400 210" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"/>
+<path d="${greenhouse}" fill="${G[0]}"/>
+<path d="M322 170 Q344 150 390 144 L440 140" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+<path d="M404 136 L404 188 M508 130 L520 188" stroke="#000" stroke-opacity=".3" stroke-width="3"/>
+<path d="M194 186 Q262 140 352 128 L372 180" fill="${base}" opacity=".0"/>
+<path d="M136 222 L212 206 L212 218 L136 232Z" fill="#fff" opacity=".12"/>
+<path d="M760 214 Q792 210 812 222 L806 230 Q782 224 756 226Z" fill="#fff" opacity=".25"/>
+<path d="M768 222 L822 230" stroke="#fff" stroke-width="3" stroke-opacity=".7"/>
+<rect x="836" y="228" width="12" height="7" rx="2" fill="#ff3b3b"/>
+<rect x="64" y="226" width="20" height="8" rx="3" fill="#ffe9b0" opacity=".9"/>
+<path d="M64 236 L64 262" stroke="#000" stroke-opacity=".15"/>
+<path d="M276 216 Q300 212 330 212 L330 232 L276 232Z" fill="#000" opacity=".2"/>
+<rect x="250" y="262" width="20" height="4" rx="2" fill="#000" opacity=".4"/>
+<circle cx="700" cy="232" r="11" fill="#0d0d10" opacity=".7"/>
+<path d="M220 198 Q252 150 330 136" stroke="url(#${id}t)" stroke-width="10" fill="none" opacity=".4"/>
+<g>${wheel(236,258,opts.w,wf)}</g><g>${wheel(656,258,opts.w,wf)}</g>
+<path d="M120 262 Q140 250 170 252" stroke="none"/>
+<path d="M60 268 Q440 280 830 272" stroke="#fff" stroke-opacity=".25" stroke-width="1.2" fill="none"/>
+</svg>`;
+}
+
+function paintSwatches(){
+  const q=S.q.toLowerCase();
+  $("#sw").innerHTML=WRAPS.map((c,i)=>({c,i})).filter(({c})=>(S.f==="all"||c.f===S.f)&&c.n.toLowerCase().includes(q))
+  .map(({c,i})=>`<button class="sw" data-i="${i}" aria-pressed="${i===S.c}" style="--c:${c.h}"><i></i>${esc(c.n)}<small>${c.f}</small></button>`).join("")
+  ||'<p class="mut" style="grid-column:1/-1;margin:0">No colors match that search.</p>';
+}
+function render(){
+  const c=WRAPS[S.c];
+  const h=car("m",c,S);
+  $("#car").innerHTML=h;
+  $("#hero").innerHTML=car("h",WRAPS[0],{w:"five",wf:"black",g:"smoke"});
+  $("#stageMain").classList.toggle("day",S.day);
+  $("#tagMain").textContent=c.n+" · "+c.f[0].toUpperCase()+c.f.slice(1);
+  $("#colorName").textContent=c.n;
+  const wn={original:"Original",five:"Five spoke",split:"Split spoke"}[S.w];
+  const fn={black:"black",polished:"polished",bronze:"bronze"}[S.wf];
+  const gn={clear:"Clear",smoke:"Smoke",dark:"Dark"}[S.g];
+  $("#sumWrap").textContent=c.n+" · "+c.f;
+  $("#sumWheel").textContent=wn+", "+fn;
+  $("#sumGlass").textContent=gn;
+  $("#cfgLine").innerHTML=`<b>BMW M4 F82</b><br>${esc(c.n)} (${c.f}) · ${wn}, ${fn} · ${gn} glass`;
+  $$("[data-w]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===S.w));
+  $$("[data-wf]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wf===S.wf));
+  $$("[data-g]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===S.g));
+  $$("[data-view]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.view==="day")===S.day));
+  $$("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.f));
+  $("#mo").setAttribute("aria-pressed",S.motion);$("#mo").textContent=S.motion?"Motion on":"Motion off";
+  $("#car").classList.toggle("drift",S.motion);
+  paintSwatches();
+}
+
+const GALLERY_KEY="mjce-v2-gallery", LEADS_KEY="mjce-v2-leads";
+const SEED=[{vehicle:"2019 BMW M4",name:"Sample build",story:"Gloss pink wrap with bronze split spokes. Placeholder until real customer builds come in.",c:"#ff2e8b"},{vehicle:"2017 BMW M4",name:"Sample build",story:"Matte black accents on the roof and mirrors. Placeholder build.",c:"#17171a"},{vehicle:"2020 BMW M4",name:"Sample build",story:"Nardo grey satin with clear glass. Placeholder build.",c:"#6f7377"}];
+function renderGallery(){
+  const g=load(GALLERY_KEY,SEED);
+  $("#gal").innerHTML=g.map(s=>`<article class="gcard"><div class="ph" style="--c:${s.c||"#888"}"><span>${esc(s.name)}</span></div><div class="b"><h3 style="font-size:1.25rem">${esc(s.vehicle)}</h3><p>${esc(s.story)}</p></div></article>`).join("");
+}
+const STATUSES=["New","Contacted","Quoted","Booked","Done"];
+function renderCRM(){
+  const L=load(LEADS_KEY,[]);
+  $("#stats").innerHTML=STATUSES.map(s=>`<div><b>${L.filter(l=>l.st===s).length}</b><span>${s}</span></div>`).join("");
+  $("#leads").innerHTML=L.length?L.map((l,i)=>`<div class="lead-row"><div><b>${esc(l.name)}</b><p>${esc(l.contact)} · ${esc(l.date)}</p></div><div><b style="font-weight:600">${esc(l.vehicle)} · ${esc(l.service)}</b><p>${esc(l.cfg||"")}${l.notes?" — "+esc(l.notes):""}</p></div><div style="display:flex;gap:10px;align-items:center"><select data-st="${i}" aria-label="Lead status">${STATUSES.map(s=>`<option${s===l.st?" selected":""}>${s}</option>`).join("")}</select><button data-del="${i}">Delete</button></div></div>`).join(""):'<div class="empty"><b>No requests yet.</b><br>Send a quote request from the studio and it appears here.</div>';
+}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.classList.contains("sw")){S.c=+t.dataset.i;render();}
+  else if(t.dataset.w){S.w=t.dataset.w;render();}
+  else if(t.dataset.wf){S.wf=t.dataset.wf;render();}
+  else if(t.dataset.g){S.g=t.dataset.g;render();}
+  else if(t.dataset.f){S.f=t.dataset.f;paintSwatches();$$("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===t));}
+  else if(t.dataset.view){S.day=t.dataset.view==="day";render();}
+  else if(t.id==="mo"){S.motion=!S.motion;render();}
+  else if(t.dataset.del!==undefined){const L=load(LEADS_KEY,[]);L.splice(+t.dataset.del,1);save(LEADS_KEY,L);renderCRM();}
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.st!==undefined){const L=load(LEADS_KEY,[]);L[+e.target.dataset.st].st=e.target.value;save(LEADS_KEY,L);renderCRM();toast("Status updated.");}
+});
+$("#q").addEventListener("input",e=>{S.q=e.target.value;paintSwatches();});
+$("#quoteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  const c=WRAPS[S.c];
+  const L=load(LEADS_KEY,[]);
+  L.unshift({...d,st:"New",date:new Date().toLocaleDateString(),cfg:`${c.n} (${c.f}) · ${S.w} wheels, ${S.wf}, ${S.g} glass`});
+  save(LEADS_KEY,L);e.target.reset();e.target.vehicle.value="BMW M4 F82";
+  renderCRM();toast("Request sent. It’s in the Team workspace.");
+});
+$("#shareForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  const G=load(GALLERY_KEY,SEED);
+  G.unshift({...d,name:d.name,c:WRAPS[S.c].h});
+  save(GALLERY_KEY,G);e.target.reset();renderGallery();toast("Posted to the gallery.");
+});
+render();renderGallery();renderCRM();
+</script>
+</body></html>
